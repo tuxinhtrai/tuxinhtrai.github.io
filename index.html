@@ -3,505 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Nguyễn Anh Tú — Digital Marketer, Automation & Tech Forum." />
-  <title>Nguyễn Anh Tú — Capybara Corner & Tech Forum 🍊</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script>
-    document.documentElement.classList.add('js');
-    try {
-      if (localStorage.getItem('anhtu-theme') === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    } catch (e) {}
-  </script>
+  <title>Task Queue Dashboard</title>
   <style>
-    :root {
-      --glass-bg: rgba(255, 255, 255, 0.54);
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --glass-shadow: 0 12px 40px rgba(31, 38, 135, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.95);
-      --sky: #9ee3ff;
-      --sky-2: #dcf5ff;
-      --mint: #b8f2c4;
-      --accent: #eb8c38;
-      --accent-2: #f7be65;
-      --brown-dark: #4a3223;
-      --text: #4d3729;
-      --muted: #786051;
-      --line: rgba(95, 64, 47, 0.12);
-    }
-    [data-theme="dark"] {
-      --glass-bg: rgba(22, 32, 50, 0.65);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-shadow: 0 14px 44px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.18);
-      --sky: #090e1a;
-      --sky-2: #141f35;
-      --mint: #09131e;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --brown-dark: #f8fafc;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --line: rgba(255, 255, 255, 0.1);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      color: var(--text);
-      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-2) 42%, #eefad8 74%, var(--mint) 100%);
-      min-height: 100vh; overflow-x: hidden; transition: background .5s ease, color .5s ease;
-    }
-    [data-theme="dark"] body {
-      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-2) 45%, #0e1829 75%, var(--mint) 100%);
-    }
-
-    .ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.45; animation: floatBlob 16s ease-in-out infinite alternate; }
-    .blob-1 { width: 380px; height: 380px; background: #ffd28a; top: -80px; left: -60px; }
-    .blob-2 { width: 420px; height: 420px; background: #8be9fd; bottom: 10%; right: -100px; animation-delay: -5s; }
-    [data-theme="dark"] .blob-1 { background: #1e3a8a; opacity: 0.35; }
-    [data-theme="dark"] .blob-2 { background: #065f46; opacity: 0.25; }
-    @keyframes floatBlob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 30px) scale(1.1); } }
-
-    .liquid-glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px) saturate(185%);
-      -webkit-backdrop-filter: blur(16px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      border-radius: 28px;
-      box-shadow: var(--glass-shadow);
-      position: relative; overflow: hidden;
-    }
-    .liquid-glass::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
-      pointer-events: none; z-index: 1;
-    }
-    [data-theme="dark"] .liquid-glass::before {
-      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 100%);
-    }
-
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1100px, calc(100% - 32px)); margin: 0 auto; position: relative; z-index: 2; }
-
-    /* NAV */
-    nav { position: sticky; top: 14px; z-index: 30; padding-top: 14px; }
-    .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; border-radius: 22px; }
-    .brand { font-weight: 800; font-size: 1.05rem; color: var(--brown-dark); display: inline-flex; align-items: center; gap: 6px; z-index: 2; }
-    .brand span { color: var(--accent); }
-    .nav-right { display: flex; align-items: center; gap: 10px; z-index: 2; }
-    .nav-links { display: flex; gap: 4px; }
-    .nav-links a { padding: 8px 12px; color: var(--muted); border-radius: 12px; font-size: .85rem; font-weight: 700; transition: .2s; }
-    .nav-links a:hover { background: rgba(255,255,255,0.35); color: var(--brown-dark); }
-    .theme-btn {
-      width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--glass-border);
-      background: rgba(255,255,255,0.45); cursor: pointer; font-size: 1.05rem; display: grid; place-items: center;
-    }
-    [data-theme="dark"] .theme-btn { background: rgba(0,0,0,0.25); }
-
-    /* HERO */
-    header { padding: 38px 0 22px; }
-    .hero { display: grid; grid-template-columns: 1.16fr .84fr; gap: 22px; }
-    .hero-main { padding: 34px; display: flex; flex-direction: column; justify-content: space-between; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; width: fit-content;
-      background: rgba(255,255,255,0.55); color: var(--brown-dark); border: 1px solid var(--glass-border);
-      border-radius: 999px; font-size: .79rem; font-weight: 800; margin-bottom: 14px; z-index: 2;
-    }
-    [data-theme="dark"] .eyebrow { background: rgba(255,255,255,0.09); }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
-    h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -1.8px; color: var(--brown-dark); margin-bottom: 12px; z-index: 2; font-weight: 800; }
-    h1 .orange { background: linear-gradient(135deg, #e8832c, #f6b95c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .lead { color: var(--muted); line-height: 1.72; font-size: .96rem; z-index: 2; }
-    .lead strong { color: var(--brown-dark); }
-
-    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; z-index: 2; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 11px 17px; border-radius: 15px;
-      font-weight: 700; font-size: .87rem; background: rgba(255,255,255,0.5);
-      border: 1px solid var(--glass-border); color: var(--brown-dark); transition: .2s; cursor: pointer;
-    }
-    [data-theme="dark"] .btn { background: rgba(255,255,255,0.08); }
-    .btn:hover { transform: translateY(-2px); }
-    .btn.primary { color: #fff; background: linear-gradient(135deg, #ea8f3b, #f6be65); border-color: rgba(255,255,255,0.5); }
-
-    .terminal { margin-top: 20px; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,0.45); border: 1px solid var(--line); z-index: 2; }
-    [data-theme="dark"] .terminal { background: rgba(10, 15, 28, 0.55); }
-    .terminal-bar { padding: 9px 14px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--line); }
-    .terminal-bar i { width: 9px; height: 9px; border-radius: 50%; display: block; }
-    .terminal-bar i:nth-child(1) { background: #ff6b6b; }
-    .terminal-bar i:nth-child(2) { background: #ffd166; }
-    .terminal-bar i:nth-child(3) { background: #06d6a0; }
-    .terminal-bar span { margin-left: 6px; color: var(--muted); font: .73rem 'JetBrains Mono', monospace; }
-    .terminal pre { margin: 0; padding: 14px 16px; white-space: pre-wrap; font: .79rem/1.7 'JetBrains Mono', monospace; }
-    .cmd { color: #d97724; font-weight: 700; } .ok { color: #16a34a; font-weight: 700; } .key { color: #2563eb; }
-    [data-theme="dark"] .cmd { color: #fbbf24; } [data-theme="dark"] .ok { color: #4ade80; } [data-theme="dark"] .key { color: #60a5fa; }
-
-    /* CAPY STAGE */
-    .capy-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
-    .capy-stage {
-      position: relative; z-index: 2; flex: 1; min-height: 320px; border-radius: 22px; overflow: hidden;
-      background: linear-gradient(180deg, rgba(115, 204, 255, .6) 0%, rgba(223, 247, 255, .45) 52%, transparent 100%);
-      border: 1px solid var(--glass-border); cursor: pointer; user-select: none;
-    }
-    [data-theme="dark"] .capy-stage { background: linear-gradient(180deg, rgba(6, 12, 28, .85) 0%, rgba(22, 35, 60, .6) 55%, transparent 100%); }
-    .sun { position: absolute; width: 60px; height: 60px; border-radius: 50%; right: 8%; top: 8%; background: #ffe082; box-shadow: 0 0 36px rgba(255, 224, 130, .75); }
-    [data-theme="dark"] .sun { background: #e2e8f0; box-shadow: inset -12px -8px 0 0 #64748b; }
-    .capy-hill { position: absolute; left: -8%; right: -8%; bottom: 0; height: 56%; border-radius: 50% 50% 0 0 / 18% 18% 0 0; background: linear-gradient(180deg, #a3e28c 0%, #5fae6c 100%); }
-    [data-theme="dark"] .capy-hill { background: linear-gradient(180deg, #2b5943 0%, #153327 100%); }
-    .capy-hint {
-      position: absolute; z-index: 5; left: 12px; top: 12px; max-width: 68%; padding: 6px 11px;
-      border-radius: 12px; font-size: .73rem; font-weight: 700; color: var(--brown-dark);
-      background: rgba(255,255,255,.65); backdrop-filter: blur(8px);
-    }
-    [data-theme="dark"] .capy-hint { background: rgba(15,23,42,.65); }
-    .capy-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-    .capy-actor { position: absolute; left: 0; top: 0; width: 92px; }
-    .food { position: absolute; z-index: 2; transform: translate(-50%, -70%); font-size: 24px; pointer-events: none; }
-    .pop { position: absolute; z-index: 6; font-size: 18px; pointer-events: none; animation: popUp .9s ease-out forwards; }
-    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -45px); } }
-    .capy-caption { text-align: center; z-index: 2; }
-    .capy-caption h2 { font-size: 1.3rem; color: var(--brown-dark); font-weight: 800; }
-    .capy-caption p { color: var(--muted); font-size: .85rem; }
-
-    /* FORUM */
-    section { padding: 26px 0; scroll-margin-top: 80px; }
-    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
-    .section-head h2 { font-size: 1.6rem; color: var(--brown-dark); font-weight: 800; position: relative; padding-left: 15px; }
-    .section-head h2::before {
-      content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-      width: 6px; height: 1.2em; border-radius: 99px; background: linear-gradient(180deg, var(--accent), #4ade80);
-    }
-    .forum-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .filter-chip {
-      padding: 8px 14px; border-radius: 999px; font-size: .82rem; font-weight: 700;
-      background: rgba(255,255,255,0.45); border: 1px solid var(--glass-border); color: var(--muted); cursor: pointer;
-    }
-    [data-theme="dark"] .filter-chip { background: rgba(255,255,255,0.07); }
-    .filter-chip.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
-
-    .forum-grid { display: flex; flex-direction: column; gap: 16px; }
-    .post-card { padding: 26px; z-index: 2; }
-    .post-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; z-index: 2; position: relative; }
-    .post-author-box { display: flex; align-items: center; gap: 12px; }
-    .post-avatar {
-      width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center;
-      font-size: 1.35rem; background: linear-gradient(135deg, #f6be65, #eb8c38); color: #fff; flex-shrink: 0;
-    }
-    .post-meta-info h3 { font-size: 1.18rem; font-weight: 800; color: var(--brown-dark); margin-bottom: 4px; }
-    .post-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 600; }
-    .badge-admin { padding: 2px 8px; border-radius: 6px; font-size: .7rem; font-weight: 800; background: rgba(235, 140, 56, 0.18); color: #d97724; }
-    [data-theme="dark"] .badge-admin { color: #fbbf24; }
-    .badge-cat { padding: 4px 11px; border-radius: 999px; font-size: .75rem; font-weight: 800; background: rgba(255,255,255,0.6); color: var(--brown-dark); }
-    [data-theme="dark"] .badge-cat { background: rgba(255,255,255,0.1); }
-    .badge-pin { padding: 4px 10px; border-radius: 999px; font-size: .73rem; font-weight: 800; background: rgba(34, 197, 94, 0.16); color: #16a34a; }
-    [data-theme="dark"] .badge-pin { color: #4ade80; }
-
-    .post-html-body { position: relative; z-index: 2; line-height: 1.75; font-size: .95rem; padding-top: 12px; border-top: 1px solid var(--line); overflow-wrap: break-word; }
-    .post-html-body p { margin-bottom: 10px; }
-    .post-html-body a { color: var(--accent); text-decoration: underline; font-weight: 700; }
-    .post-html-body pre { font-family: 'JetBrains Mono', monospace; background: rgba(0,0,0,0.06); padding: 12px; border-radius: 12px; overflow-x: auto; margin: 10px 0; font-size: .84rem; }
-    [data-theme="dark"] .post-html-body pre { background: rgba(0,0,0,0.35); }
-    .post-html-body img { max-width: 100%; border-radius: 16px; margin: 10px 0; }
-
-    .post-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); position: relative; z-index: 2; }
-    .react-btn {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--glass-border);
-      background: rgba(255,255,255,0.45); color: var(--brown-dark); font-size: .8rem; font-weight: 700; cursor: pointer;
-    }
-    [data-theme="dark"] .react-btn { background: rgba(255,255,255,0.07); }
-
-    /* SOCIALS & FOOTER */
-    .socials { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .social { padding: 18px 20px; border-radius: 22px; display: flex; align-items: center; gap: 14px; font-weight: 700; transition: .2s; }
-    .social:hover { transform: translateY(-3px); }
-    .social-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 1.2rem; color: #fff; }
-    .ico-tg { background: linear-gradient(135deg, #2aabee, #229ed9); }
-    .ico-zl { background: linear-gradient(135deg, #0068ff, #0091ff); font-size: .9rem; font-weight: 800; }
-    .social-meta { display: flex; flex-direction: column; }
-    .social-meta span { font-size: .76rem; color: var(--muted); }
-
-    footer { padding: 44px 0 60px; text-align: center; color: var(--muted); font-size: .85rem; }
-    footer strong { color: var(--brown-dark); }
-
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .nav-links { display: none; } }
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
+    input, textarea, select, button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 14px; }
+    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; word-break: break-word; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #334155; }
   </style>
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
+  <h2>Task Queue Control</h2>
+
+  <div class="card">
+    <label>Worker URL (ví dụ: https://tuxinh.tunguynanh2.workers.dev)</label>
+    <input id="apiBase" placeholder="https://..." />
+
+    <div class="row">
+      <div>
+        <label>TASK_API_KEY</label>
+        <input id="apiKey" type="password" placeholder="Nhập khóa bí mật" />
+      </div>
+      <div>
+        <label>Action</label>
+        <input id="action" value="browser_job" />
+      </div>
+    </div>
+
+    <label>Danh sách target / link / UID (mỗi dòng 1 mục)</label>
+    <textarea id="targets" rows="4" placeholder="https://example.com/1&#10;https://example.com/2"></textarea>
+
+    <label>Ghi chú / lý do</label>
+    <input id="note" placeholder="Ví dụ: spam / check" />
+
+    <button onclick="createTasks()">Đẩy vào hàng đợi</button>
+    <div id="msg" style="margin-top:10px;font-size:13px;color:#93c5fd;"></div>
   </div>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <g id="capy-orange">
-        <circle cx="-34" cy="-26" r="11" fill="#9b603c"/>
-        <circle cx="34" cy="-26" r="11" fill="#9b603c"/>
-        <rect x="-46" y="-36" width="92" height="76" rx="36" fill="#bd7a4c"/>
-        <ellipse cx="0" cy="16" rx="24" ry="15" fill="#a96a45"/>
-        <ellipse cx="-8" cy="12" rx="4" ry="2.8" fill="#2f2018"/>
-        <ellipse cx="8" cy="12" rx="4" ry="2.8" fill="#2f2018"/>
-        <circle cx="-22" cy="-8" r="5" fill="#3d291e"/>
-        <circle cx="22" cy="-8" r="5" fill="#3d291e"/>
-        <circle cx="-20.4" cy="-9.6" r="1.6" fill="#fff"/>
-        <circle cx="23.6" cy="-9.6" r="1.6" fill="#fff"/>
-        <path d="M-9 22 q9 7 18 0" stroke="#2f2018" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <circle cx="0" cy="-45" r="11" fill="#f59e0b"/>
-        <path d="M0 -56 Q6 -63 12 -58 Q6 -53 0 -56 Z" fill="#22c55e"/>
-      </g>
-    </defs>
-  </svg>
-
-  <nav>
-    <div class="container">
-      <div class="nav-inner liquid-glass">
-        <a href="#" class="brand">🍊 Nguyễn Anh <span>Tú</span></a>
-        <div class="nav-right">
-          <div class="nav-links">
-            <a href="#forum">Diễn đàn</a>
-            <a href="#contact">Liên hệ</a>
-          </div>
-          <button class="theme-btn" id="themeToggle" aria-label="Đổi giao diện">☀️</button>
-        </div>
-      </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Danh sách tác vụ</strong>
+      <button onclick="loadTasks()" style="width:auto;margin:0;padding:8px 14px;">Tải lại</button>
     </div>
-  </nav>
-
-  <header>
-    <div class="container">
-      <div class="hero">
-        <div class="hero-main liquid-glass">
-          <div>
-            <div class="eyebrow"><span class="pulse-dot"></span> Digital Marketing & Tech Forum</div>
-            <h1>Nguyễn Anh <span class="orange">Tú.</span></h1>
-            <p class="lead">
-              Xin chào! Mình là <strong>Nguyễn Anh Tú</strong> — chia sẻ kinh nghiệm <strong>Digital Marketing</strong>, thủ thuật công nghệ, source code <strong>Telegram Bot</strong> và tiện ích web tại diễn đàn bên dưới.
-            </p>
-            <div class="buttons">
-              <a href="https://t.me/wanhtu" target="_blank" rel="noopener" class="btn primary">✈️ Telegram (@wanhtu)</a>
-              <a href="https://zalo.me/wanhtu" target="_blank" rel="noopener" class="btn">💬 Zalo (wanhtu)</a>
-              <a href="#forum" class="btn">📌 Đọc bài viết</a>
-            </div>
-          </div>
-
-          <div class="terminal">
-            <div class="terminal-bar"><i></i><i></i><i></i><span>wanhtu@forum ~ zsh</span></div>
-            <pre><span class="cmd">$ whoami</span>
-<span class="ok">✔</span> <span class="key">admin</span>: "Nguyễn Anh Tú (@wanhtu)"
-<span class="ok">✔</span> <span class="key">contact</span>: "t.me/wanhtu | zalo.me/wanhtu"</pre>
-          </div>
-        </div>
-
-        <div class="capy-card liquid-glass">
-          <div class="capy-stage" id="capyStage">
-            <div class="capy-hint">👆 Chạm vào bãi cỏ để cho Capybara ăn cam!</div>
-            <div class="sun"></div>
-            <div class="capy-hill"></div>
-            <div class="capy-layer" id="capyLayer"></div>
-          </div>
-          <div class="capy-caption">
-            <h2>Capybara Corner 🍊</h2>
-            <p>Góc thư giãn nhỏ của Nguyễn Anh Tú</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- DIỄN ĐÀN -->
-    <section id="forum">
-      <div class="section-head">
-        <h2>Diễn đàn & Bài viết từ Admin</h2>
-        <span style="font-size:.85rem; color:var(--muted);">Cập nhật bởi Nguyễn Anh Tú</span>
-      </div>
-
-      <div class="forum-filters">
-        <button class="filter-chip active" data-cat="ALL">Tất cả</button>
-        <button class="filter-chip" data-cat="Tech Tips">⚡ Tech Tips</button>
-        <button class="filter-chip" data-cat="Bot & Code">🤖 Bot & Code</button>
-        <button class="filter-chip" data-cat="Marketing">📈 Marketing</button>
-        <button class="filter-chip" data-cat="Thông báo">📢 Thông báo</button>
-      </div>
-
-      <div class="forum-grid" id="forumPostsContainer"></div>
-    </section>
-
-    <!-- LIÊN HỆ -->
-    <section id="contact">
-      <div class="section-head">
-        <h2>Kết nối trực tiếp</h2>
-      </div>
-      <div class="socials">
-        <a href="https://t.me/wanhtu" target="_blank" rel="noopener" class="social liquid-glass">
-          <div class="social-ico ico-tg">✈️</div>
-          <div class="social-meta"><strong>Telegram</strong><span>t.me/wanhtu</span></div>
-        </a>
-        <a href="https://zalo.me/wanhtu" target="_blank" rel="noopener" class="social liquid-glass">
-          <div class="social-ico ico-zl">Zalo</div>
-          <div class="social-meta"><strong>Zalo Chat</strong><span>zalo.me/wanhtu</span></div>
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <p>© 2026 Crafted with 🍊 by <strong>Nguyễn Anh Tú</strong> (@wanhtu)</p>
-    </div>
-  </footer>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Target</th><th>Action</th><th>Status</th><th>Result</th></tr>
+      </thead>
+      <tbody id="taskRows"></tbody>
+    </table>
+  </div>
 
   <script>
-    // Bài viết dự phòng nếu chưa có file posts.json
-    const FALLBACK_POSTS = [
-      {
-        id: "welcome-1",
-        title: "Chào mừng đến với Diễn đàn của Nguyễn Anh Tú 🍊",
-        category: "Thông báo",
-        pinned: true,
-        date: "17/11/2026 • 21:20",
-        likes: 15,
-        html: `<p>Chào mừng bạn ghé thăm góc chia sẻ của <b>Nguyễn Anh Tú</b>! Mọi thủ thuật công nghệ, code bot và tài liệu Marketing sẽ được đăng tải tại đây.</p>
-               <p>Liên hệ nhanh: <a href="https://t.me/wanhtu" target="_blank">Telegram (@wanhtu)</a> | <a href="https://zalo.me/wanhtu" target="_blank">Zalo</a></p>`
-      }
-    ];
+    const els = {
+      apiBase: document.getElementById("apiBase"),
+      apiKey: document.getElementById("apiKey"),
+      action: document.getElementById("action"),
+      targets: document.getElementById("targets"),
+      note: document.getElementById("note"),
+      msg: document.getElementById("msg"),
+      taskRows: document.getElementById("taskRows")
+    };
 
-    let allPosts = [];
-    let currentCat = 'ALL';
+    els.apiBase.value = localStorage.getItem("tq_base") || "";
+    els.apiKey.value = localStorage.getItem("tq_key") || "";
 
-    async function loadForumPosts() {
-      // 1. Ưu tiên tải từ file posts.json trên server/GitHub Pages (nếu có)
-      try {
-        const res = await fetch('posts.json?t=' + Date.now());
-        if (res.ok) {
-          const remotePosts = await res.json();
-          if (Array.isArray(remotePosts) && remotePosts.length > 0) {
-            allPosts = remotePosts;
-            renderPosts();
-            return;
-          }
-        }
-      } catch (e) {}
-
-      // 2. Nếu chạy local chưa có posts.json thì lấy từ localStorage hoặc FALLBACK_POSTS
-      try {
-        const local = localStorage.getItem('wanhtu_forum_posts');
-        allPosts = local ? JSON.parse(local) : FALLBACK_POSTS;
-      } catch (e) {
-        allPosts = FALLBACK_POSTS;
-      }
-      renderPosts();
+    function saveAuth() {
+      localStorage.setItem("tq_base", els.apiBase.value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("tq_key", els.apiKey.value.trim());
     }
 
-    function renderPosts() {
-      const container = document.getElementById('forumPostsContainer');
-      const list = allPosts
-        .filter(p => currentCat === 'ALL' || p.category === currentCat)
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        "x-api-key": els.apiKey.value.trim()
+      };
+    }
 
-      if (!list.length) {
-        container.innerHTML = `<div class="post-card liquid-glass" style="text-align:center;color:var(--muted);">Chưa có bài viết nào trong mục này.</div>`;
+    async function createTasks() {
+      saveAuth();
+      const base = localStorage.getItem("tq_base");
+      const targets = els.targets.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!base || !targets.length) {
+        els.msg.textContent = "Điền Worker URL, API Key và ít nhất 1 target.";
         return;
       }
-
-      container.innerHTML = list.map(p => `
-        <article class="post-card liquid-glass">
-          <div class="post-header">
-            <div class="post-author-box">
-              <div class="post-avatar">🍊</div>
-              <div class="post-meta-info">
-                <h3>${p.title}</h3>
-                <div class="post-sub">
-                  <strong>Nguyễn Anh Tú</strong>
-                  <span class="badge-admin">ADMIN</span>
-                  <span>• ${p.date}</span>
-                </div>
-              </div>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              ${p.pinned ? '<span class="badge-pin">📌 Đã ghim</span>' : ''}
-              <span class="badge-cat">${p.category}</span>
-            </div>
-          </div>
-          <div class="post-html-body">${p.html}</div>
-          <div class="post-footer">
-            <a href="https://t.me/wanhtu" target="_blank" rel="noopener" class="react-btn">💬 Thảo luận qua Telegram</a>
-            <span style="font-size:.76rem; color:var(--muted); font-weight:700;">#wanhtu</span>
-          </div>
-        </article>
-      `).join('');
+      els.msg.textContent = "Đang gửi...";
+      const res = await fetch(`${base}/api/tasks`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({
+          action: els.action.value.trim() || "browser_job",
+          note: els.note.value.trim(),
+          targets
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      els.msg.textContent = data.ok ? `Đã tạo ${data.created} task (#${(data.task_ids || []).join(", ")})` : `Lỗi: ${data.error || res.status}`;
+      els.targets.value = "";
+      loadTasks();
     }
 
-    document.querySelectorAll('.filter-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCat = btn.dataset.cat;
-        renderPosts();
-      });
-    });
-
-    loadForumPosts();
-
-    // Theme toggle
-    const themeToggle = document.getElementById('themeToggle');
-    const syncThemeIcon = () => {
-      themeToggle.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '🌙' : '☀️';
-    };
-    syncThemeIcon();
-    themeToggle.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-      else document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem('anhtu-theme', next);
-      syncThemeIcon();
-    });
-
-    // Capybara mini playground
-    const stage = document.getElementById('capyStage');
-    const layer = document.getElementById('capyLayer');
-    const capys = [
-      { x: 70, y: 220, tx: 140, ty: 230, s: 1.1 },
-      { x: 200, y: 250, tx: 160, ty: 245, s: 0.9 }
-    ].map(c => {
-      const el = document.createElement('div');
-      el.className = 'capy-actor';
-      el.innerHTML = `<svg viewBox="-60 -70 120 125"><use href="#capy-orange"/></svg>`;
-      layer.appendChild(el);
-      return { ...c, el };
-    });
-
-    stage.addEventListener('click', e => {
-      const r = stage.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      if (y < r.height * 0.44) return;
-      const f = document.createElement('div');
-      f.className = 'food'; f.textContent = '🍊';
-      f.style.left = x + 'px'; f.style.top = y + 'px';
-      stage.appendChild(f);
-      setTimeout(() => f.remove(), 3000);
-      capys.forEach((c, i) => { c.tx = x + (i ? 25 : -25); c.ty = y; });
-    });
-
-    function loop() {
-      const r = stage.getBoundingClientRect();
-      capys.forEach(c => {
-        const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
-        if (d > 5) { c.x += (dx / d) * c.s; c.y += (dy / d) * c.s; }
-        else if (Math.random() < 0.015) {
-          c.tx = 40 + Math.random() * ((r.width || 300) - 80);
-          c.ty = (r.height || 320) * 0.52 + Math.random() * 110;
-        }
-        c.el.style.transform = `translate(${c.x - 45}px, ${c.y - 60}px) scaleX(${dx < -1 ? -1 : 1})`;
-      });
-      requestAnimationFrame(loop);
+    async function loadTasks() {
+      saveAuth();
+      const base = localStorage.getItem("tq_base");
+      if (!base) return;
+      const res = await fetch(`${base}/api/tasks`, { headers: headers() });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) {
+        els.msg.textContent = `Lỗi tải danh sách: ${data.error || res.status}`;
+        return;
+      }
+      els.taskRows.innerHTML = (data.tasks || []).map(t => `
+        <tr>
+          <td>#${t.id}</td>
+          <td>${escapeHtml(t.target)}</td>
+          <td>${escapeHtml(t.action)}</td>
+          <td><span class="badge">${escapeHtml(t.status)}</span></td>
+          <td>${escapeHtml(t.result || "")}</td>
+        </tr>
+      `).join("");
     }
-    requestAnimationFrame(loop);
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    loadTasks();
   </script>
 </body>
 </html>
